@@ -3,6 +3,7 @@ import pandas as pd
 from supabase import create_client, Client
 from dotenv import load_dotenv
 import re
+import random
 
 # Загружаем переменные окружения
 load_dotenv()
@@ -53,6 +54,9 @@ def seed_teachers():
 
         teachers_data = []
         for idx, row in df.iterrows():
+            if len(teachers_data) >= 20:
+                break # Заполняем ровно 20 учителей, как просили
+                
             try:
                 fio = clean_str(row[fio_col])
                 subject = clean_str(row[subject_col]) if subject_col else "Без предмета"
@@ -69,11 +73,33 @@ def seed_teachers():
                 except:
                     pass
 
+                # Генерация моковых расширенных данных
+                positions = ["Учитель-модератор", "Учитель-эксперт", "Учитель-исследователь", "Педагог-мастер"]
+                quals = [subject.lower(), "ұбт", "олимпиада", "кружок"] 
+                langs = random.choice([["kz", "ru"], ["kz"], ["ru"]])
+                classes = random.sample(["7А", "7Б", "8А", "9Б", "10А", "11А"], k=random.randint(2, 4))
+                floor = random.randint(1, 4)
+                assigned_room = f"{floor}0{random.randint(1,9)}"
+                phone = f"+77{random.randint(70,78)}{random.randint(1000000,9999999)}"
+
                 teachers_data.append({
                     "full_name": fio,
-                    "subject": subject,
-                    "current_hours": 0,
-                    "max_hours": max_hours
+                    "full_name_ru": fio,
+                    "full_name_kz": fio,
+                    "position": random.choice(positions),
+                    "qualifications": quals,
+                    "assigned_room_number": assigned_room,
+                    "room_floor": floor,
+                    "teaching_languages": langs,
+                    "assigned_classes": classes,
+                    "telegram_phone": phone,
+                    "telegram_user_id": str(random.randint(100000000, 999999999)),
+                    "current_hours": max_hours - random.randint(0, 4), # Немного разбавим текущую нагрузку
+                    "max_hours": max_hours,
+                    "is_sick": False,
+                    "is_on_vacation": False,
+                    "is_substituting": False,
+                    "subject": subject
                 })
             except Exception as e_row:
                 print(f"  [!] Ошибка при парсинге учителя на строке {idx}: {e_row}")
